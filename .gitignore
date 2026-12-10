@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+data/
+*.xlsx
+*.csv
+!backend/tests/fixtures/*.csv
+node_modules/
+dist/
+.idea/
+.vscode/
