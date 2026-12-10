@@ -1,0 +1,11 @@
+{% if error %}
+  <p class="error">Ошибка: {{ error }}</p>
+{% else %}
+  <p class="ok">Позиций в прайсе: <b>{{ total }}</b>. Первые 20:</p>
+  <table>
+    <tr><th>Артикул</th><th>Бренд</th><th>Цена</th><th>Кол-во</th></tr>
+    {% for r in rows %}
+      <tr><td>{{ r.art }}</td><td>{{ r.brand }}</td><td>{{ r.price }}</td><td>{{ r.qty }}</td></tr>
+    {% endfor %}
+  </table>
+{% endif %}
