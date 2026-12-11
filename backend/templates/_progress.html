@@ -1,0 +1,64 @@
+<p>
+  {% set state = p.get('state') or p.get('status') or 'stopped' %}
+  {% set done = p.get('done', 0) %}
+  {% set total = p.get('total', 0) %}
+  {% set errors = p.get('errors', 0) %}
+  Состояние: <b>{{ states.get(state, state) if states else state }}</b>.
+  Проверено {{ done }} из {{ total }}{% if errors %}, сбоев: {{ errors }}{% endif %}.
+</p>
+
+<progress max="{{ total if total > 0 else 1 }}" value="{{ done + errors }}"></progress>
+
+<div style="margin: 10px 0; display: flex; gap: 8px; flex-wrap: wrap;">
+  {% if running %}
+    <form method="post" action="/jobs/{{ p.get('id') }}/stop">
+      <button type="submit">Остановить</button>
+    </form>
+  {% elif done + errors < total %}
+    <form method="post" action="/jobs/{{ p.get('id') }}/start">
+      <button type="submit">Продолжить</button>
+    </form>
+  {% endif %}
+
+  {% if errors and not running %}
+    <form method="post" action="/jobs/{{ p.get('id') }}/retry">
+      <button type="submit">Повторить сбойные</button>
+    </form>
+  {% endif %}
+
+  <a href="/jobs/{{ p.get('id') }}/report.xlsx">
+    <button type="button">Скачать отчёт Excel</button>
+  </a>
+</div>
+
+{% if rows and rows|length > 0 %}
+  <h3>Наибольшие потери</h3>
+  <table style="border-collapse: collapse; width: 100%;">
+    <thead>
+      <tr>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Артикул</th>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Бренд</th>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Наименование</th>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Ваша цена</th>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Мин. цена</th>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Дешевле всех</th>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Статус</th>
+        <th style="border:1px solid #d0d0d0; padding:6px;">Потери</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Артикул", "") }}</td>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Бренд", "") }}</td>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Наименование", "") }}</td>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Ваша цена", "") }}</td>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Мин. цена", "") }}</td>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Дешевле всех", "") }}</td>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Статус", "") }}</td>
+        <td style="border:1px solid #d0d0d0; padding:6px;">{{ r.get("Потери", "") }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endif %}

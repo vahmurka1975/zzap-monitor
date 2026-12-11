@@ -3,7 +3,7 @@ import time
 
 
 class RateLimiter:
-    """Не чаще одного вызова в `pause` секунд, включая повторы."""
+    """Не чаще одного запроса в `pause` секунд, повторы тоже считаются."""
 
     def __init__(self, pause: float):
         self.pause = pause

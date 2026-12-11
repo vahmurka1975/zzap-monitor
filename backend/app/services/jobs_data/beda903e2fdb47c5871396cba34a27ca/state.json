@@ -1,0 +1,10 @@
+{
+  "id": "beda903e2fdb47c5871396cba34a27ca",
+  "filename": "pushkinoavto1.xlsx",
+  "created": "2026-12-11 10:31:53",
+  "max_days": 1,
+  "total": 7,
+  "status": "error",
+  "errors": 0,
+  "message": "ValueError: dict contains fields not in fieldnames: 'market_avg_top3'"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "dce6c8b1745e49e780ab166c46deac49",
+  "filename": "pushkinoavto.xlsx",
+  "created": "2026-12-11 15:45:18",
+  "created_at": "2026-12-11 15:45:18",
+  "max_days": 1,
+  "total": 204,
+  "status": "stopped",
+  "errors": 1,
+  "message": "Сервер был перезапущен. Нажмите «Продолжить».",
+  "state": "stopped",
+  "done": 56
+}

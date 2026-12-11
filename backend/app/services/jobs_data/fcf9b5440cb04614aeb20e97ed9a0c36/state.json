@@ -1,0 +1,11 @@
+{
+  "id": "fcf9b5440cb04614aeb20e97ed9a0c36",
+  "filename": "pushkinoavto1.xlsx",
+  "created": "2026-12-11 11:16:47",
+  "created_at": "2026-12-11 11:16:47",
+  "max_days": 1,
+  "total": 7,
+  "status": "error",
+  "errors": 0,
+  "message": "TypeError: 'item' is an invalid keyword argument for Check"
+}

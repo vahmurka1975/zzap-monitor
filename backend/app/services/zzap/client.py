@@ -4,16 +4,25 @@ import httpx
 
 from app.core.config import settings
 from .limiter import RateLimiter
-from .parser import Offer, ZzapError, parse_response
+from .parser import Offer, ZzapError, decode_body, parse_response
 
 
 def build_request(article: str, brand: str) -> dict:
-    """Скопируйте сюда из рабочего скрипта: url, параметры, заголовки, метод.
-
-    Верните kwargs для httpx.AsyncClient.request, например:
-    {"method": "POST", "url": "...", "json": {...}}
-    """
-    raise NotImplementedError
+    return {
+        "method": "GET",
+        "url": "https://b52-api.zzap.pro/api/client/v1/search/light",
+        "params": {
+            "partnumber": article,
+            "class_man": brand,
+            "code_region": settings.zzap_region,
+            "type_request": settings.zzap_type_request,
+        },
+        "headers": {
+            "zzap-api-key": settings.zzap_api_key,
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) zzap-monitor/1.0",
+        },
+    }
 
 
 class ZzapClient:
@@ -21,16 +30,22 @@ class ZzapClient:
         self._limiter = RateLimiter(settings.request_pause)
         self._http = httpx.AsyncClient(timeout=30)
 
-    async def search(self, article: str, brand: str) -> list[Offer]:
-        for attempt in range(settings.max_retries):
+    async def search(self, article: str, brand: str) -> tuple[str, list[Offer]]:
+        """Возвращает исходный текст ответа и список предложений."""
+        for _ in range(settings.max_retries):
             await self._limiter.wait()
             resp = await self._http.request(**build_request(article, brand))
+            print("ZZap URL:", resp.request.url)
+            raw = resp.text
+            if resp.status_code == 429:
+                await asyncio.sleep(settings.retry_429_wait)
+                continue
             try:
-                data = resp.json()
+                data = decode_body(raw)
             except ValueError:
-                raise ZzapError(resp.status_code, "ответ не JSON")
+                raise ZzapError(resp.status_code, f"ответ не JSON: {raw[:200]}", raw)
             try:
-                return parse_response(data)
+                return raw, parse_response(data, raw)
             except ZzapError as e:
                 if e.code != 429:
                     raise

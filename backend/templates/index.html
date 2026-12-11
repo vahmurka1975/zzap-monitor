@@ -1,34 +1,105 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8" />
   <title>ZZap Мониторинг</title>
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <style>
-    body { font-family: sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; }
-    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
-    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
-    .error { color: #b00020; }
-    .ok { color: #1b7f3b; }
-    .htmx-indicator { display: none; }
-    .htmx-request .htmx-indicator { display: inline; }
+    body { font-family: sans-serif; max-width: 1000px; margin: 32px auto; padding: 0 16px; }
+    .ok { color: #137333; }
+    .err { color: #b00020; }
+    table { border-collapse: collapse; width: 100%; margin-top: 14px; }
+    th, td { border: 1px solid #d0d0d0; padding: 6px 8px; text-align: left; vertical-align: top; }
+    form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
   </style>
 </head>
 <body>
   <h1>ZZap Мониторинг</h1>
 
   {% if has_key %}
-    <p class="ok">Ключ ZZap найден в файле .env</p>
+    <p class="ok">Ключ ZZap найден в .env</p>
   {% else %}
-    <p class="error">Ключ ZZap не найден. Пропишите ZZAP_API_KEY в файле .env</p>
+    <p class="err">Ключ ZZap не найден. Добавь ZZAP_API_KEY в .env</p>
   {% endif %}
 
-  <form hx-post="/upload" hx-encoding="multipart/form-data" hx-target="#result">
-    <input type="file" name="file" accept=".xlsx,.csv" required>
-    <button type="submit">Загрузить прайс</button>
-    <span class="htmx-indicator">Читаю файл…</span>
+  {% if error %}
+    <p class="err">{{ error }}</p>
+  {% endif %}
+
+<h2>Проценка одной позиции</h2>
+<form action="/single" method="post">
+  <label>Артикул:
+    <input type="text" name="article" required>
+  </label>
+  <label>Бренд:
+    <input type="text" name="brand" required>
+  </label>
+  <label>Срок до, дн.:
+    <input type="number" name="max_days" min="0" step="1" placeholder="любой">
+  </label>
+  <button type="submit">Проверить цену</button>
+</form>
+
+<h2>Проценка прайса</h2>
+
+  <form action="/jobs" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".xlsx,.csv" required />
+    <label>Срок:
+      <select name="max_days">
+        <option value="1" selected>0-1 день</option>
+        <option value="3">до 3 дней</option>
+        <option value="7">до 7 дней</option>
+        <option value="">любой</option>
+      </select>
+    </label>
+    <button type="submit">Запустить</button>
   </form>
 
-  <div id="result"></div>
+  <h2>Проверки</h2>
+
+  {% if jobs and jobs|length > 0 %}
+    <table>
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Файл</th>
+          <th>Дата</th>
+          <th>Срок</th>
+          <th>Статус</th>
+          <th>Прогресс</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for j in jobs %}
+        {% set created = j.get('created_at') or j.get('created') %}
+        {% set total = j.get('total', 0) %}
+        {% set done = j.get('done', 0) %}
+        {% set errors = j.get('errors', 0) %}
+        {% set state = j.get('state') or j.get('status') or 'stopped' %}
+        <tr>
+          <td><a href="/jobs/{{ j.get('id') }}">{{ j.get('id') }}</a></td>
+          <td>{{ j.get('filename') or '—' }}</td>
+          <td>
+            {% if created %}
+              {{ created.replace('T', ' ')[:16] if created is string else created.strftime("%d.%m.%Y %H:%M") }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            {% if j.get('max_days') is none or j.get('max_days') == '' %}
+              любой
+            {% else %}
+              до {{ j.get('max_days') }} дн.
+            {% endif %}
+          </td>
+          <td>{{ states.get(state, state) if states else state }}</td>
+          <td>{{ done }} из {{ total }}{% if errors %}, сбоев {{ errors }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Пока проверок нет.</p>
+  {% endif %}
 </body>
 </html>

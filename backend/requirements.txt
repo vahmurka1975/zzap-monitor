@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+python-dotenv
+pandas
+openpyxl
+httpx
+sqlalchemy>=2.0
+pytest
